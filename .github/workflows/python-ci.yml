@@ -28,3 +28,7 @@ jobs:
       - name: Validate Python syntax
         run: |
           python -m compileall -q app src config tests
+
+      - name: Run automated tests
+        run: |
+          python -m pytest -v
