@@ -32,3 +32,11 @@ jobs:
       - name: Run automated tests
         run: |
           python -m pytest -v
+
+      - name: Check code formatting with Black
+        run: |
+          black --check app src config tests
+
+      - name: Run linting with Flake8
+        run: |
+          flake8 app src config tests
