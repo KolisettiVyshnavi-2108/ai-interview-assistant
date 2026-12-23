@@ -1,11 +1,9 @@
-
 import json
 import os
 import re
 
 import cohere
 from dotenv import load_dotenv
-
 
 load_dotenv()
 
@@ -28,10 +26,7 @@ def generate_interview_questions(
         raise ValueError("A valid resume is required.")
 
     # Validate job description
-    if (
-        not isinstance(job_description, str)
-        or not job_description.strip()
-    ):
+    if not isinstance(job_description, str) or not job_description.strip():
         raise ValueError("A valid job description is required.")
 
     # Validate number of questions
@@ -126,12 +121,9 @@ JOB DESCRIPTION:
             )
 
         if not all(
-            isinstance(question, str) and question.strip()
-            for question in questions
+            isinstance(question, str) and question.strip() for question in questions
         ):
-            raise ValueError(
-                "The model returned empty or invalid questions."
-            )
+            raise ValueError("The model returned empty or invalid questions.")
 
         return [question.strip() for question in questions]
 

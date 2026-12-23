@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 import pymupdf
@@ -51,8 +50,7 @@ def extract_resume_text(pdf_path: str | Path) -> str:
 
     if not resume_text:
         raise ValueError(
-            "No extractable text found in the PDF. "
-            "The file may be empty or scanned."
+            "No extractable text found in the PDF. " "The file may be empty or scanned."
         )
 
     return resume_text

@@ -1,11 +1,9 @@
-
 import json
 from types import SimpleNamespace
 
 import pytest
 
 from src.answer_evaluator.evaluator import evaluate_answer
-
 
 EXPECTED_DIMENSIONS = [
     "technical_correctness",
@@ -26,11 +24,7 @@ def create_mock_response():
     }
 
     return SimpleNamespace(
-        message=SimpleNamespace(
-            content=[
-                SimpleNamespace(text=json.dumps(evaluation))
-            ]
-        )
+        message=SimpleNamespace(content=[SimpleNamespace(text=json.dumps(evaluation))])
     )
 
 
@@ -102,9 +96,7 @@ def test_invalid_model_response_raises_error(monkeypatch):
         def chat(self, **kwargs):
             return SimpleNamespace(
                 message=SimpleNamespace(
-                    content=[
-                        SimpleNamespace(text='{"invalid": "response"}')
-                    ]
+                    content=[SimpleNamespace(text='{"invalid": "response"}')]
                 )
             )
 

@@ -1,11 +1,9 @@
-
 import json
 import os
 import re
 
 import cohere
 from dotenv import load_dotenv
-
 
 load_dotenv()
 
@@ -148,9 +146,8 @@ CANDIDATE ANSWER:
         evaluation = json.loads(content)
 
         # Validate dimensions
-        if (
-            not isinstance(evaluation, dict)
-            or set(evaluation.keys()) != set(EXPECTED_DIMENSIONS)
+        if not isinstance(evaluation, dict) or set(evaluation.keys()) != set(
+            EXPECTED_DIMENSIONS
         ):
             raise ValueError("The model returned invalid evaluation dimensions.")
 
@@ -196,6 +193,4 @@ CANDIDATE ANSWER:
         ) from error
 
     except Exception as error:
-        raise RuntimeError(
-            "Unable to analyze communication using Cohere."
-        ) from error
+        raise RuntimeError("Unable to analyze communication using Cohere.") from error

@@ -1,4 +1,3 @@
-
 import json
 from types import SimpleNamespace
 
@@ -23,9 +22,7 @@ def test_generate_questions_with_valid_inputs(monkeypatch):
         def chat(self, **kwargs):
             return SimpleNamespace(
                 message=SimpleNamespace(
-                    content=[
-                        SimpleNamespace(text=json.dumps(expected_questions))
-                    ]
+                    content=[SimpleNamespace(text=json.dumps(expected_questions))]
                 )
             )
 

@@ -1,11 +1,9 @@
-
 import json
 from types import SimpleNamespace
 
 import pytest
 
 from src.communication_analyzer.analyzer import analyze_communication
-
 
 EXPECTED_DIMENSIONS = [
     "grammar_and_sentence_formation",
@@ -28,11 +26,7 @@ def create_mock_response():
     }
 
     return SimpleNamespace(
-        message=SimpleNamespace(
-            content=[
-                SimpleNamespace(text=json.dumps(evaluation))
-            ]
-        )
+        message=SimpleNamespace(content=[SimpleNamespace(text=json.dumps(evaluation))])
     )
 
 
@@ -85,9 +79,7 @@ def test_invalid_model_response_raises_error(monkeypatch):
         def chat(self, **kwargs):
             return SimpleNamespace(
                 message=SimpleNamespace(
-                    content=[
-                        SimpleNamespace(text='{"invalid": "response"}')
-                    ]
+                    content=[SimpleNamespace(text='{"invalid": "response"}')]
                 )
             )
 

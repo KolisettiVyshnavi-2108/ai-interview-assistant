@@ -1,4 +1,3 @@
-
 import pymupdf
 import pytest
 
@@ -42,6 +41,7 @@ def test_invalid_pdf_raises_error(tmp_path):
 
     with pytest.raises(ValueError):
         extract_resume_text(pdf_path)
+
 
 def test_missing_file_raises_error(tmp_path):
     pdf_path = tmp_path / "missing.pdf"
