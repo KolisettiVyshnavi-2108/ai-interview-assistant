@@ -265,4 +265,3 @@ with communication_tab:
 st.divider()
 
 st.caption("AI Interview Assistant | Built with Streamlit, FastAPI and Cohere")
-s
