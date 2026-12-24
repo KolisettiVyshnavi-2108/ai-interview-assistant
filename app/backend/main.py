@@ -17,6 +17,7 @@ app = FastAPI(
     ),
     version="1.0.0",
 )
+MAX_UPLOAD_SIZE = 10 * 1024 * 1024  # 10 MB
 
 
 class QuestionGenerationRequest(BaseModel):
@@ -59,12 +60,24 @@ async def upload_resume(file: UploadFile = File(...)):
         )
 
     try:
-        file_content = await file.read()
+        file_content = await file.read(MAX_UPLOAD_SIZE + 1)
 
         if not file_content:
             raise HTTPException(
                 status_code=400,
                 detail="Uploaded resume file is empty.",
+            )
+
+        if len(file_content) > MAX_UPLOAD_SIZE:
+            raise HTTPException(
+                status_code=413,
+                detail="Resume file size must not exceed 10 MB.",
+            )
+
+        if not file_content.startswith(b"%PDF-"):
+            raise HTTPException(
+                status_code=400,
+                detail="Uploaded file is not a valid PDF.",
             )
 
         with tempfile.TemporaryDirectory() as temp_dir:

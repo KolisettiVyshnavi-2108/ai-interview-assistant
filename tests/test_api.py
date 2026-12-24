@@ -33,7 +33,7 @@ def test_resume_upload_success(mock_extract):
         files={
             "file": (
                 "resume.pdf",
-                b"sample PDF content",
+                b"%PDF-1.7\nsample PDF content",
                 "application/pdf",
             )
         },
@@ -75,6 +75,40 @@ def test_resume_upload_empty_file():
 
     assert response.status_code == 400
     assert response.json()["detail"] == ("Uploaded resume file is empty.")
+
+
+def test_resume_upload_invalid_pdf_signature():
+    response = client.post(
+        "/api/resume/upload",
+        files={
+            "file": (
+                "resume.pdf",
+                b"This is not a PDF file",
+                "application/pdf",
+            )
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == ("Uploaded file is not a valid PDF.")
+
+
+def test_resume_upload_file_too_large():
+    large_content = b"%PDF-1.7\n" + b"A" * (10 * 1024 * 1024)
+
+    response = client.post(
+        "/api/resume/upload",
+        files={
+            "file": (
+                "resume.pdf",
+                large_content,
+                "application/pdf",
+            )
+        },
+    )
+
+    assert response.status_code == 413
+    assert response.json()["detail"] == ("Resume file size must not exceed 10 MB.")
 
 
 @patch("app.backend.main.generate_interview_questions")
