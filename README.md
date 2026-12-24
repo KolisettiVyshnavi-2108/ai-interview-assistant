@@ -1,25 +1,29 @@
 # AI Interview Assistant
 
-An AI-powered interview preparation platform designed to help candidates prepare for job interviews using their resume and a job description.
+An AI-powered interview preparation platform that helps candidates prepare for technical interviews using resume analysis, AI-generated questions, answer evaluation, and communication feedback.
 
-## Project Overview
+## Features
 
-AI Interview Assistant aims to analyze a candidate's resume and job description, generate relevant interview questions, evaluate submitted answers, and provide actionable feedback to improve interview performance.
+### 1. Resume Parser
+- Upload resumes in PDF format.
+- Extract text using PyMuPDF.
+- Validate file type, PDF signature, and file size.
+- Reject empty or invalid PDF files.
 
-The project is currently under development.
+### 2. AI Question Generator
+- Generate interview questions based on extracted resume content.
+- Use Cohere's `command-a-03-2025` model.
+- Parse structured JSON responses.
 
-## Planned Features
+### 3. Answer Evaluator
+Evaluate candidate answers across four dimensions:
+- Technical correctness
+- Relevance
+- Completeness
+- Explanation quality
 
-- Resume and job description input
-- AI-generated interview questions
-- Candidate answer evaluation
-- Personalized feedback and ratings
-- Suggestions to improve interview answers
-
-## Communication Evaluation
-
-The assistant is designed to evaluate communication quality across six dimensions:
-
+### 4. Communication Analyzer
+Analyze written answers across six dimensions:
 - Grammar and sentence formation
 - Fluency
 - Vocabulary
@@ -27,29 +31,52 @@ The assistant is designed to evaluate communication quality across six dimension
 - Answer structure
 - Professional communication
 
+### 5. Streamlit Frontend
+- Resume upload interface
+- Interview question generation
+- Answer evaluation
+- Communication analysis
+- Backend health check
+
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Python | Core programming language |
-| Streamlit | Planned frontend framework |
-| FastAPI | Planned backend framework |
-| Cohere | AI integration |
-| PyMuPDF | PDF processing |
+| Python 3.13 | Core programming language |
+| Streamlit | Frontend interface |
+| FastAPI | Backend API |
+| Cohere | AI-powered question generation and evaluation |
+| PyMuPDF | PDF text extraction |
 | Pandas | Data handling |
-| Pytest | Testing |
+| Requests | Frontend-to-backend HTTP communication |
+| Pytest | Automated testing |
 | Black | Code formatting |
-| Flake8 | Code quality checks |
+| Flake8 | Code quality |
+| GitHub Actions | Continuous integration |
 
-## Project Workflow
+## Application Workflow
 
-The planned application workflow is:
+1. Upload a candidate's resume in PDF format.
+2. Extract resume text using the resume parser.
+3. Generate interview questions using Cohere.
+4. Submit an answer for evaluation.
+5. Analyze written communication quality.
+6. Display structured feedback through the Streamlit interface.
 
-1. Provide a resume and job description.
-2. Generate relevant interview questions.
-3. Submit answers to the generated questions.
-4. Evaluate answers and communication quality.
-5. Receive feedback, ratings, and improvement suggestions.
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | API welcome message |
+| GET | `/health` | Backend health check |
+| POST | `/api/resume/upload` | Upload and parse a resume |
+| POST | `/api/questions/generate` | Generate interview questions |
+| POST | `/api/answers/evaluate` | Evaluate a candidate's answer |
+| POST | `/api/communication/analyze` | Analyze written communication |
+
+Interactive API documentation is available at:
+
+`http://127.0.0.1:8000/docs`
 
 ## Repository Structure
 
@@ -58,7 +85,9 @@ ai-interview-assistant/
 │
 ├── app/
 │   ├── backend/
+│   │   └── main.py
 │   └── frontend/
+│       └── app.py
 │
 ├── src/
 │   ├── resume_parser/
@@ -68,20 +97,12 @@ ai-interview-assistant/
 │
 ├── config/
 ├── data/
+├── docs/
 ├── models/
 ├── tests/
-│   └── test_project_structure.py
-│
-├── .github/
-│   └── workflows/
-│       └── python-ci.yml
-│
-├── .dvc/
+├── requirements.txt
 ├── .env.example
 ├── .gitignore
-├── .gitattributes
-├── .dvcignore
-├── requirements.txt
 └── README.md
 ```
 
@@ -90,6 +111,7 @@ ai-interview-assistant/
 - Python 3.13
 - Git
 - pip
+- Cohere API key
 
 ## Installation and Setup
 
@@ -127,56 +149,112 @@ pip install -r requirements.txt
 
 ## Environment Configuration
 
-1. Create a `.env` file in the project root directory.
-2. Copy the variables from `.env.example`.
-3. Add your own API keys.
-
-Example:
+Create a `.env` file in the project root and configure your Cohere API key.
 
 ```env
 COHERE_API_KEY=your_cohere_api_key_here
-OPENAI_API_KEY=your_openai_api_key_here
+```
+
+The frontend also supports an optional backend URL:
+
+```env
+API_BASE_URL=http://127.0.0.1:8000
 ```
 
 **Security:** Never commit your actual `.env` file or expose API keys in GitHub.
 
-## Running Tests
+## Running the Application
 
-Run the test suite using:
+The application uses separate backend and frontend processes.
+
+### 1. Start the FastAPI backend
+
+Open the first terminal and run:
 
 ```bash
-python -m pytest -v
+uvicorn app.backend.main:app --reload
 ```
 
-The current test suite includes project structure validation.
+Backend URL:
+
+`http://127.0.0.1:8000`
+
+### 2. Start the Streamlit frontend
+
+Open a second terminal, activate the virtual environment, and run:
+
+```bash
+streamlit run app/frontend/app.py
+```
+
+The frontend will open at:
+
+`http://localhost:8501`
+
+Keep both processes running while using the application.
+
+## Running Tests
+
+Run the complete test suite:
+
+```bash
+pytest -q
+```
+
+**Latest verified result:** 36 tests passed.
 
 ## Code Quality Checks
 
-Check Python formatting:
+### Black
 
 ```bash
 black --check app src config tests
 ```
 
-Run linting:
+### Flake8
 
 ```bash
 flake8 app src config tests
 ```
 
+### Python Compilation
+
+```bash
+python -m compileall app src config tests
+```
+
 ## Continuous Integration
 
-GitHub Actions is configured to run automated checks when code is pushed or pull requests are created against the `main` branch.
+GitHub Actions runs automated checks when code is pushed or pull requests are created against the `main` branch.
 
-The workflow includes:
+The CI workflow includes:
 
 - Python environment setup
 - Dependency installation
-- Python syntax validation
-- Automated tests using Pytest
-- Code formatting checks using Black
-- Linting using Flake8
+- Python compilation checks
+- Pytest test execution
+- Black formatting validation
+- Flake8 linting
 
-## Data and Model Versioning
+## Current Limitations
 
-DVC (Data Version Control) is initialized in this repository for tracking dataset and
+- Resume parsing currently supports PDF files.
+- Scanned PDFs without selectable text are not supported because OCR is not implemented.
+- Communication analysis evaluates written text, not actual speech, pronunciation, pauses, or voice tone.
+- A live deployment has not yet been configured.
+
+## Future Enhancements
+
+- Job description-based interview question generation.
+- OCR support for scanned resumes.
+- Speech-based communication analysis.
+- Interview history and progress tracking.
+- Deployment and production monitoring.
+
+## Author
+
+**Vaishnavi Kolisetti**
+
+AI & Data Science Undergraduate | Aspiring AI Engineer
+
+GitHub: [KolisettiVyshnavi-2108](https://github.com/KolisettiVyshnavi-2108)
