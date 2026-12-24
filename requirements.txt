@@ -10,3 +10,4 @@ pytest
 black
 flake8
 requests
+python-multipart
