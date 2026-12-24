@@ -44,26 +44,32 @@ def post_json(endpoint, payload):
 
 
 st.title("🎯 AI Interview Assistant")
+
 st.write(
     "Prepare for interviews using AI-powered resume analysis, "
     "question generation, answer evaluation, and communication feedback."
 )
 
+
+# Backend Connection
 st.sidebar.header("Backend Connection")
 
 if st.sidebar.button("Check Backend"):
     try:
         response = requests.get(
             f"{API_BASE_URL}/health",
-            timeout=10,
+            timeout=60,
         )
         response.raise_for_status()
         st.sidebar.success("Backend connected!")
+
     except requests.RequestException as error:
         st.sidebar.error(f"Backend connection failed: {error}")
 
 st.sidebar.caption(f"API: {API_BASE_URL}")
 
+
+# Application Tabs
 upload_tab, questions_tab, evaluation_tab, communication_tab = st.tabs(
     [
         "📄 Resume Upload",
@@ -86,8 +92,10 @@ with upload_tab:
     if st.button("Upload Resume", type="primary"):
         if uploaded_file is None:
             st.warning("Please select a PDF resume first.")
+
         elif uploaded_file.size > MAX_UPLOAD_SIZE:
             st.error("Resume file must not exceed 10 MB.")
+
         else:
             try:
                 with st.spinner("Uploading and parsing resume..."):
@@ -107,6 +115,7 @@ with upload_tab:
                     raise RuntimeError(get_error_message(response))
 
                 result = response.json()
+
                 st.session_state.resume_text = result["extracted_text"]
                 st.session_state.resume_filename = result["filename"]
 
@@ -119,6 +128,7 @@ with upload_tab:
 
     if st.session_state.resume_text:
         st.success(f"Loaded resume: {st.session_state.resume_filename}")
+
         with st.expander("View extracted resume text"):
             st.text(st.session_state.resume_text)
 
@@ -147,8 +157,10 @@ with questions_tab:
     if st.button("Generate Questions", type="primary"):
         if not st.session_state.resume_text:
             st.warning("Please upload your resume first.")
+
         elif not job_description.strip():
             st.warning("Please enter a job description.")
+
         else:
             try:
                 with st.spinner("Generating interview questions..."):
@@ -163,7 +175,10 @@ with questions_tab:
 
                 st.success(f"Generated {result['total_questions']} questions!")
 
-                for index, question in enumerate(result["questions"], start=1):
+                for index, question in enumerate(
+                    result["questions"],
+                    start=1,
+                ):
                     st.markdown(f"**Q{index}. {question}**")
 
             except (
@@ -191,6 +206,7 @@ with evaluation_tab:
     if st.button("Evaluate Answer", type="primary"):
         if not question.strip() or not answer.strip():
             st.warning("Please enter both question and answer.")
+
         else:
             try:
                 with st.spinner("Evaluating your answer..."):
@@ -226,6 +242,7 @@ with communication_tab:
     if st.button("Analyze Communication", type="primary"):
         if not communication_answer.strip():
             st.warning("Please enter an answer first.")
+
         else:
             try:
                 with st.spinner("Analyzing communication..."):
@@ -246,4 +263,6 @@ with communication_tab:
 
 
 st.divider()
+
 st.caption("AI Interview Assistant | Built with Streamlit, FastAPI and Cohere")
+s
